@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Value App - 知识仓库</title>
+    <link rel="stylesheet" href="knowledge-styles.css">
+    <link rel="stylesheet" href="mobile-optimization.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar">
+            <button class="back-btn" id="backBtn" aria-label="返回">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19 12H5" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 19L5 12L12 5" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+
+            <h1 class="page-title">知识仓库</h1>
+
+            <button class="search-btn" id="searchBtn" aria-label="搜索">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="11" cy="11" r="8" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+                    <path d="M21 21L16.65 16.65" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </header>
+
+        <div class="tag-slider" id="tagSlider">
+            <!-- 标签将由 JavaScript 动态生成 -->
+        </div>
+
+        <main class="content" id="content">
+            <div class="masonry-grid" id="masonryGrid">
+                <!-- 笔记列表将由 JavaScript 动态生成 -->
+            </div>
+        </main>
+
+        <!-- FAB 添加按钮 -->
+        <button class="fab-button" id="addNoteBtn" aria-label="添加笔记">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+        </button>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="api.js"></script>
+    <script src="knowledge-script.js"></script>
+</body>
+</html>

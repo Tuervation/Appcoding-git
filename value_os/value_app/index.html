@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Value App - Timepage Style</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="mobile-optimization.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <button class="nav-btn" id="sideMenuBtn" aria-label="菜单">
+                <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+            <span class="nav-title" id="navTitle">加载中...</span>
+            <div style="width: 36px;"></div>
+        </nav>
+
+        <!-- Heatmap Section -->
+        <section class="heatmap-section">
+            <div class="heatmap-header">
+                <button class="heatmap-nav-btn" id="heatmapPrev" aria-label="上一月">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="heatmap-title">
+                    <span class="heatmap-year" id="heatmapYear">加载中...</span>
+                    <h1 class="heatmap-month" id="heatmapMonth">...</h1>
+                </div>
+                <button class="heatmap-nav-btn" id="heatmapNext" aria-label="下一月">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <div class="heatmap-grid" id="heatmapGrid">
+                <!-- Weekday labels -->
+                <div class="heatmap-day-label">日</div>
+                <div class="heatmap-day-label">一</div>
+                <div class="heatmap-day-label">二</div>
+                <div class="heatmap-day-label">三</div>
+                <div class="heatmap-day-label">四</div>
+                <div class="heatmap-day-label">五</div>
+                <div class="heatmap-day-label">六</div>
+            </div>
+        </section>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-chip">
+                <span class="stat-value red" id="statTasks">-</span>
+                <span class="stat-label" id="statTasksLabel">今日事项</span>
+            </div>
+            <div class="stat-chip">
+                <span class="stat-value blue" id="statIncome">¥0</span>
+                <span class="stat-label" id="statIncomeLabel">今日支出</span>
+            </div>
+            <div class="stat-chip">
+                <span class="stat-value green" id="statCompletion">0%</span>
+                <span class="stat-label">完成度</span>
+            </div>
+        </div>
+
+        <!-- Timeline Section -->
+        <section class="timeline-section">
+            <div class="timeline-header">
+                <span class="timeline-date" id="timelineDate">加载中...</span>
+                <span class="timeline-count" id="timelineCount">0 项</span>
+            </div>
+
+            <div class="event-list" id="eventList">
+                <!-- 动态生成 -->
+            </div>
+        </section>
+
+        <!-- FAB Button -->
+        <button class="fab-button" id="fabBtn" aria-label="添加">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+        </button>
+
+        <!-- Side Menu Overlay -->
+        <div class="side-menu-overlay" id="sideMenuOverlay"></div>
+
+        <!-- Side Menu -->
+        <div class="side-menu" id="sideMenu">
+            <div class="side-menu-header">
+                <div class="side-menu-avatar" id="sideMenuAvatar">👤</div>
+                <div class="side-menu-user">
+                    <div class="side-menu-username" id="sideMenuUsername">用户</div>
+                    <div class="side-menu-email" id="sideMenuEmail">email@example.com</div>
+                </div>
+            </div>
+            <nav class="side-menu-nav">
+                <a href="index.html" class="side-menu-item">
+                    <span class="side-menu-icon">🏠</span>
+                    <span>首页</span>
+                </a>
+                <a href="expanded.html" class="side-menu-item">
+                    <span class="side-menu-icon">📅</span>
+                    <span>拓展日程</span>
+                </a>
+                <a href="timeline.html" class="side-menu-item">
+                    <span class="side-menu-icon">📋</span>
+                    <span>日程管理</span>
+                </a>
+                <a href="expense.html" class="side-menu-item">
+                    <span class="side-menu-icon">💰</span>
+                    <span>费用管理</span>
+                </a>
+                <a href="knowledge.html" class="side-menu-item">
+                    <span class="side-menu-icon">📚</span>
+                    <span>知识管理</span>
+                </a>
+                <a href="interaction.html" class="side-menu-item">
+                    <span class="side-menu-icon">✨</span>
+                    <span>智能录入</span>
+                </a>
+            </nav>
+            <div class="side-menu-footer">
+                <a href="settings.html" class="side-menu-item">
+                    <span class="side-menu-icon">⚙️</span>
+                    <span>设置</span>
+                </a>
+                <button class="side-menu-item side-menu-logout" id="logoutBtn">
+                    <span class="side-menu-icon">🚪</span>
+                    <span>退出登录</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="api.js"></script>
+    <script src="utils.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

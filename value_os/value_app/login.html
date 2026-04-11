@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Value App - 登录</title>
+    <link rel="stylesheet" href="mobile-optimization.css">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card" id="loginCard">
+            <div class="brand">
+                <div class="brand-logo">V</div>
+                <h1>Value App</h1>
+                <p class="subtitle">时间 · 价值 · 管理</p>
+            </div>
+
+            <!-- 步骤1: 输入手机号 -->
+            <div class="step-content" id="stepPhone">
+                <div class="step-indicator">
+                    <span class="step-dot active"></span>
+                    <span class="step-line"></span>
+                    <span class="step-dot"></span>
+                    <span class="step-line"></span>
+                    <span class="step-dot"></span>
+                </div>
+                <p class="step-title">请输入手机号</p>
+
+                <form class="login-form" id="phoneForm">
+                    <div class="form-group phone-input-group">
+                        <div class="country-code">+86</div>
+                        <input type="tel" id="phone" name="phone" placeholder="请输入手机号" maxlength="11" required>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="sendCodeBtn">发送验证码</button>
+                </form>
+            </div>
+
+            <!-- 步骤2: 输入验证码 -->
+            <div class="step-content" id="stepCode" style="display: none;">
+                <div class="step-indicator">
+                    <span class="step-dot active"></span>
+                    <span class="step-line active"></span>
+                    <span class="step-dot active"></span>
+                    <span class="step-line"></span>
+                    <span class="step-dot"></span>
+                </div>
+                <p class="step-title">请输入验证码</p>
+                <p class="step-subtitle">验证码已发送至 <span id="phoneDisplay"></span></p>
+
+                <form class="login-form" id="codeForm">
+                    <div class="form-group">
+                        <div class="code-input-group">
+                            <input type="text" id="codeDigit1" maxlength="1" class="code-digit" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" id="codeDigit2" maxlength="1" class="code-digit" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" id="codeDigit3" maxlength="1" class="code-digit" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" id="codeDigit4" maxlength="1" class="code-digit" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" id="codeDigit5" maxlength="1" class="code-digit" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" id="codeDigit6" maxlength="1" class="code-digit" inputmode="numeric" pattern="[0-9]">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="verifyBtn">验证</button>
+
+                    <div class="resend-row">
+                        <span class="resend-text">没有收到验证码？</span>
+                        <button type="button" class="resend-btn" id="resendBtn" disabled>重新发送 (<span id="countdown">60</span>s)</button>
+                    </div>
+                </form>
+
+                <button type="button" class="btn-back" id="backToPhoneBtn">返回</button>
+            </div>
+
+            <!-- 步骤3: 设置密码 (首次注册) -->
+            <div class="step-content" id="stepPassword" style="display: none;">
+                <div class="step-indicator">
+                    <span class="step-dot active"></span>
+                    <span class="step-line active"></span>
+                    <span class="step-dot active"></span>
+                    <span class="step-line active"></span>
+                    <span class="step-dot active"></span>
+                </div>
+                <p class="step-title">设置密码</p>
+                <p class="step-subtitle">首次登录，请设置密码以保护您的账户</p>
+
+                <form class="login-form" id="passwordForm">
+                    <div class="form-group">
+                        <label for="newPassword">密码</label>
+                        <input type="password" id="newPassword" name="newPassword" placeholder="请输入密码（至少6位）" minlength="6" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">确认密码</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="请再次输入密码" minlength="6" required>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="setPasswordBtn">完成</button>
+                </form>
+
+                <button type="button" class="btn-back" id="backToCodeBtn">返回</button>
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <!-- 登录入口（已有账号但忘记密码的流程） -->
+            <div class="login-entry" id="loginEntry" style="display: none;">
+                <div class="divider"><span>已有账号</span></div>
+                <button type="button" class="btn-secondary" id="loginWithPhoneBtn">手机号登录</button>
+            </div>
+
+            <div class="debug-info" id="debugInfo" style="display: none;">
+                <h4>调试信息</h4>
+                <pre id="debugOutput"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="api.js"></script>
+    <script>
+        // API 配置（确保在 api.js 之后）
+        const LOGIN_API_BASE = 'http://localhost:3000/api';
+
+        // DOM 元素
+        const loginCard = document.getElementById('loginCard');
+        const phoneForm = document.getElementById('phoneForm');
+        const codeForm = document.getElementById('codeForm');
+        const passwordForm = document.getElementById('passwordForm');
+        const phoneInput = document.getElementById('phone');
+        const sendCodeBtn = document.getElementById('sendCodeBtn');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const setPasswordBtn = document.getElementById('setPasswordBtn');
+        const backToPhoneBtn = document.getElementById('backToPhoneBtn');
+        const backToCodeBtn = document.getElementById('backToCodeBtn');
+        const resendBtn = document.getElementById('resendBtn');
+        const countdownSpan = document.getElementById('countdown');
+        const phoneDisplay = document.getElementById('phoneDisplay');
+        const errorMessage = document.getElementById('errorMessage');
+        const debugInfo = document.getElementById('debugInfo');
+        const debugOutput = document.getElementById('debugOutput');
+        const loginEntry = document.getElementById('loginEntry');
+        const loginWithPhoneBtn = document.getElementById('loginWithPhoneBtn');
+
+        // 步骤元素
+        const stepPhone = document.getElementById('stepPhone');
+        const stepCode = document.getElementById('stepCode');
+        const stepPassword = document.getElementById('stepPassword');
+
+        // 验证码输入框
+        const codeDigits = [
+            document.getElementById('codeDigit1'),
+            document.getElementById('codeDigit2'),
+            document.getElementById('codeDigit3'),
+            document.getElementById('codeDigit4'),
+            document.getElementById('codeDigit5'),
+            document.getElementById('codeDigit6')
+        ];
+
+        // 状态变量
+        let currentPhone = '';
+        let isNewUser = false;
+        let countdownTimer = null;
+        let countdownSeconds = 60;
+
+        // 显示错误
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+
+        // 隐藏错误
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+
+        // 显示调试信息
+        function showDebug(data) {
+            debugOutput.textContent = JSON.stringify(data, null, 2);
+            debugInfo.style.display = 'block';
+        }
+
+        // 切换步骤显示
+        function showStep(step) {
+            stepPhone.style.display = 'none';
+            stepCode.style.display = 'none';
+            stepPassword.style.display = 'none';
+
+            if (step === 'phone') {
+                stepPhone.style.display = 'block';
+            } else if (step === 'code') {
+                stepCode.style.display = 'block';
+            } else if (step === 'password') {
+                stepPassword.style.display = 'block';
+            }
+        }
+
+        // 开始倒计时
+        function startCountdown() {
+            countdownSeconds = 60;
+            resendBtn.disabled = true;
+            countdownSpan.textContent = countdownSeconds;
+
+            countdownTimer = setInterval(() => {
+                countdownSeconds--;
+                countdownSpan.textContent = countdownSeconds;
+
+                if (countdownSeconds <= 0) {
+                    clearInterval(countdownTimer);
+                    resendBtn.disabled = false;
+                    resendBtn.innerHTML = '重新发送';
+                }
+            }, 1000);
+        }
+
+        // 震动反馈
+        function vibrate(pattern) {
+            if (navigator.vibrate) {
+                navigator.vibrate(pattern);
+            }
+        }
+
+        // 步骤1: 发送验证码
+        async function sendCode(phone) {
+            try {
+                sendCodeBtn.disabled = true;
+                sendCodeBtn.textContent = '发送中...';
+                hideError();
+
+                const response = await fetch(`${LOGIN_API_BASE}/auth/send-code`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ phone }),
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error?.message || result.error || '发送失败');
+                }
+
+                // is_new_user 字段表示是否是注册
+                isNewUser = result.data?.is_new_user || false;
+
+                vibrate([30]);
+                currentPhone = phone;
+                phoneDisplay.textContent = phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2');
+                showStep('code');
+                startCountdown();
+
+                // 自动聚焦第一个验证码输入框
+                setTimeout(() => codeDigits[0].focus(), 100);
+
+            } catch (error) {
+                showError(error.message);
+                console.error('Send code error:', error);
+            } finally {
+                sendCodeBtn.disabled = false;
+                sendCodeBtn.textContent = '发送验证码';
+            }
+        }
+
+        // 步骤2: 验证验证码
+        async function verifyCode(phone, code) {
+            try {
+                verifyBtn.disabled = true;
+                verifyBtn.textContent = '验证中...';
+                hideError();
+
+                const response = await fetch(`${LOGIN_API_BASE}/auth/verify-code`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ phone, code }),
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error?.message || result.error || '验证失败');
+                }
+
+                const { data } = result;
+                const { user, token, is_new_user } = data;
+
+                // 保存 token 和用户信息
+                Auth.setToken(token);
+                Auth.setUser(user);
+
+                vibrate([30]);
+
+                // 如果是新用户，需要设置密码
+                if (is_new_user || !user?.password_set) {
+                    showStep('password');
+                } else {
+                    // 老用户直接登录
+                    navigateToHome();
+                }
+
+            } catch (error) {
+                showError(error.message);
+                console.error('Verify code error:', error);
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = '验证';
+            }
+        }
+
+        // 步骤3: 设置密码 (仅首次)
+        async function setPassword(newPassword) {
+            try {
+                setPasswordBtn.disabled = true;
+                setPasswordBtn.textContent = '设置中...';
+                hideError();
+
+                const response = await fetch(`${LOGIN_API_BASE}/auth/set-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${Auth.getToken()}`,
+                    },
+                    body: JSON.stringify({ phone: currentPhone, password: newPassword }),
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error?.message || result.error || '设置失败');
+                }
+
+                // 更新本地用户信息
+                const user = result.data?.user || Auth.getUser();
+                user.password_set = true;
+                Auth.setUser(user);
+
+                // 标记为新用户，需要完善资料
+                localStorage.setItem('needsProfileCompletion', 'true');
+
+                vibrate([30]);
+                navigateToHome();
+
+            } catch (error) {
+                showError(error.message);
+                console.error('Set password error:', error);
+            } finally {
+                setPasswordBtn.disabled = false;
+                setPasswordBtn.textContent = '完成';
+            }
+        }
+
+        // 跳转到首页
+        function navigateToHome() {
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 300);
+        }
+
+        // ========== 事件绑定 ==========
+
+        // 步骤1: 手机号表单提交
+        phoneForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const phone = phoneInput.value.trim();
+
+            if (!phone || phone.length !== 11) {
+                showError('请输入正确的11位手机号');
+                return;
+            }
+
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                showError('手机号格式不正确');
+                return;
+            }
+
+            await sendCode(phone);
+        });
+
+        // 步骤2: 验证码输入 - 自动跳转
+        codeDigits.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const value = e.target.value.replace(/\D/g, '');
+                e.target.value = value;
+
+                if (value && index < codeDigits.length - 1) {
+                    codeDigits[index + 1].focus();
+                }
+
+                // 检查是否已输入6位
+                const code = codeDigits.map(d => d.value).join('');
+                if (code.length === 6) {
+                    codeForm.dispatchEvent(new Event('submit'));
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !input.value && index > 0) {
+                    codeDigits[index - 1].focus();
+                }
+            });
+
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+                paste.split('').forEach((char, i) => {
+                    if (codeDigits[i]) codeDigits[i].value = char;
+                });
+                if (paste.length === 6) {
+                    codeForm.dispatchEvent(new Event('submit'));
+                }
+            });
+        });
+
+        // 步骤2: 验证码表单提交
+        codeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = codeDigits.map(d => d.value).join('');
+
+            if (!code || code.length !== 6) {
+                showError('请输入6位验证码');
+                return;
+            }
+
+            await verifyCode(currentPhone, code);
+        });
+
+        // 重新发送验证码
+        resendBtn.addEventListener('click', async () => {
+            if (countdownSeconds > 0) return;
+            await sendCode(currentPhone);
+        });
+
+        // 返回手机号输入
+        backToPhoneBtn.addEventListener('click', () => {
+            clearInterval(countdownTimer);
+            showStep('phone');
+        });
+
+        // 步骤3: 设置密码表单提交
+        passwordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!newPassword || newPassword.length < 6) {
+                showError('密码至少6位');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showError('两次输入的密码不一致');
+                return;
+            }
+
+            await setPassword(newPassword);
+        });
+
+        // 返回验证码输入
+        backToCodeBtn.addEventListener('click', () => {
+            showStep('code');
+        });
+
+        // 检查是否已登录
+        (async function() {
+            const token = Auth.getToken();
+            if (token) {
+                try {
+                    const response = await fetch(`${LOGIN_API_BASE}/auth/me`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                        },
+                    });
+                    if (response.ok) {
+                        window.location.href = 'index.html';
+                    } else {
+                        Auth.clear();
+                    }
+                } catch (e) {
+                    Auth.clear();
+                }
+            }
+        })();
+    </script>
+
+    <style>
+        /* 步骤指示器 */
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active {
+            background: var(--accent-red);
+            transform: scale(1.2);
+        }
+
+        .step-line {
+            width: 32px;
+            height: 2px;
+            background: var(--bg-tertiary);
+            transition: all 0.3s ease;
+        }
+
+        .step-line.active {
+            background: var(--accent-red);
+        }
+
+        .step-title {
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .step-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        /* 手机号输入组 */
+        .phone-input-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .country-code {
+            background: var(--bg-tertiary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 16px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+        }
+
+        .phone-input-group input {
+            flex: 1;
+        }
+
+        /* 验证码输入组 */
+        .code-input-group {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .code-digit {
+            width: 44px;
+            height: 52px;
+            background: var(--bg-tertiary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 22px;
+            font-weight: 600;
+            text-align: center;
+            color: var(--text-primary);
+            caret-color: var(--accent-red);
+        }
+
+        .code-digit:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background: rgba(10, 132, 255, 0.1);
+        }
+
+        /* 重新发送 */
+        .resend-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .resend-text {
+            font-size: 13px;
+            color: var(--text-tertiary);
+        }
+
+        .resend-btn {
+            background: none;
+            border: none;
+            color: var(--accent-blue);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .resend-btn:disabled {
+            color: var(--text-tertiary);
+            cursor: not-allowed;
+        }
+
+        /* 返回按钮 */
+        .btn-back {
+            display: block;
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            text-align: center;
+            margin-top: 16px;
+            cursor: pointer;
+            padding: 12px;
+        }
+
+        .btn-back:hover {
+            color: var(--text-primary);
+        }
+
+        /* 分割线 */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 24px 0;
+            color: var(--text-tertiary);
+            font-size: 13px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* 次要按钮 */
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</body>
+</html>

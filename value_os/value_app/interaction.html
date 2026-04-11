@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ValueOS - 智能助手</title>
+    <link rel="stylesheet" href="interaction-styles.css">
+    <link rel="stylesheet" href="mobile-optimization.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <nav class="chat-nav">
+            <button class="nav-menu-btn" id="menuBtn">☰</button>
+            <span class="nav-title">ValueOS</span>
+            <button class="nav-settings-btn" id="settingsBtn">⚙️</button>
+        </nav>
+
+        <!-- Chat Stream -->
+        <div class="chat-stream" id="chatStream">
+            <!-- Welcome Message -->
+            <div class="welcome-message" id="welcomeMessage">
+                <div class="welcome-icon">V</div>
+                <h2>你好！我是 ValueOS 助手</h2>
+                <p>告诉我你的任务、费用或灵感，我会帮你智能整理</p>
+                <div class="quick-actions">
+                    <button class="quick-btn" data-text="明天下午3点开会">📅 创建任务</button>
+                    <button class="quick-btn" data-text="今天午饭花了35块">💰 记录费用</button>
+                    <button class="quick-btn" data-text="记录一个想法：产品优化方案">📝 添加笔记</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Input Area -->
+        <div class="chat-input-area" id="chatInputArea">
+            <div class="input-wrapper">
+                <button class="voice-btn" id="voiceBtn" aria-label="语音输入">
+                    🎤
+                </button>
+                <div class="input-field-wrapper">
+                    <textarea
+                        id="chatInput"
+                        placeholder="输入任务、费用或灵感..."
+                        rows="1"
+                    ></textarea>
+                </div>
+                <button class="send-btn" id="sendBtn" aria-label="发送">
+                    ➤
+                </button>
+            </div>
+            <div class="input-hint">按 Enter 发送，Shift+Enter 换行</div>
+        </div>
+    </div>
+
+    <!-- Side Menu -->
+    <div class="side-menu" id="sideMenu">
+        <div class="menu-header">
+            <h2>导航</h2>
+            <button class="close-menu" id="closeMenu">✕</button>
+        </div>
+        <nav class="menu-nav">
+            <a href="index.html" class="menu-item">
+                <span>📅</span>
+                <span>时间线视图</span>
+            </a>
+            <a href="expanded.html" class="menu-item">
+                <span>📆</span>
+                <span>拓展日程</span>
+            </a>
+            <a href="timeline.html" class="menu-item">
+                <span>📋</span>
+                <span>日程管理</span>
+            </a>
+            <a href="expense.html" class="menu-item">
+                <span>💰</span>
+                <span>费用管理</span>
+            </a>
+            <a href="knowledge.html" class="menu-item">
+                <span>📚</span>
+                <span>知识管理</span>
+            </a>
+            <a href="settings.html" class="menu-item">
+                <span>⚙️</span>
+                <span>设置</span>
+            </a>
+        </nav>
+    </div>
+
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <script src="auth.js"></script>
+    <script src="api.js"></script>
+    <script src="interaction-script.js"></script>
+</body>
+</html>

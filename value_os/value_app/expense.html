@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Value App - Expense View</title>
+    <link rel="stylesheet" href="expense-styles.css">
+    <link rel="stylesheet" href="mobile-optimization.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar">
+            <button class="back-btn" id="backBtn" aria-label="返回">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19 12H5" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 19L5 12L12 5" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+            
+            <div class="month-picker">
+                <button class="month-nav" id="prevMonth">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M15 18L9 12L15 6" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <span class="month-display" id="monthDisplay"></span>
+                <button class="month-nav" id="nextMonth">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 18L15 12L9 6" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="top-bar-spacer"></div>
+        </header>
+
+        <div class="budget-progress-bar">
+            <div class="budget-fill" id="budgetFill" style="width: 70%;"></div>
+        </div>
+
+        <div class="main-layout">
+            <aside class="sidebar" id="sidebar">
+                <div class="date-rail" id="dateRail">
+                    <!-- 日期列表将由 JavaScript 动态生成 -->
+                </div>
+            </aside>
+
+            <main class="content" id="content">
+                <div class="expense-header">
+                    <h1 class="expense-title" id="expenseTitle">-- 月 -- 日 消费明细</h1>
+                    <span class="daily-total">今日支出：<span class="amount" id="dailyAmount">¥0.00</span></span>
+                </div>
+
+                <div class="expense-stream" id="expenseStream">
+                    <!-- 费用列表将由 JavaScript 动态生成 -->
+                </div>
+            </main>
+        </div>
+
+        <div class="floating-summary" id="floatingSummary">
+            <div class="summary-content">
+                <span class="summary-label">本月已支出</span>
+                <span class="summary-amount" id="spentAmount">¥0.00</span>
+                <span class="summary-divider">/</span>
+                <span class="summary-label">预算</span>
+                <span class="summary-budget clickable" id="budgetAmount">--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 预算调整 Modal -->
+    <div class="modal-overlay" id="budgetModal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3 id="budgetModalTitle">调整预算</h3>
+                <button class="modal-close" id="closeBudgetModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>月度预算（元）</label>
+                    <input type="number" id="budgetInput" placeholder="6000" min="0" max="999999" step="100">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="cancelBudgetBtn">取消</button>
+                <button class="btn-save" id="saveBudgetBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAB 添加按钮 -->
+    <button class="fab-button" id="addExpenseBtn" aria-label="添加费用">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+    </button>
+
+    <!-- 操作菜单（长按弹出） -->
+    <div class="action-menu" id="actionMenu">
+        <div class="action-menu-item" id="editExpenseBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            <span>编辑</span>
+        </div>
+        <div class="action-menu-item danger" id="deleteExpenseBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="10" y1="11" x2="10" y2="17"/>
+                <line x1="14" y1="11" x2="14" y2="17"/>
+            </svg>
+            <span>删除</span>
+        </div>
+    </div>
+
+    <!-- 费用表单 Modal -->
+    <div class="modal-overlay" id="expenseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="expenseModalTitle">添加费用</h3>
+                <button class="modal-close" id="closeExpenseModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>金额</label>
+                    <input type="number" id="expenseAmount" placeholder="0.00" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="expenseCategory">
+                        <option value="餐饮">餐饮</option>
+                        <option value="交通">交通</option>
+                        <option value="购物">购物</option>
+                        <option value="娱乐">娱乐</option>
+                        <option value="医疗">医疗</option>
+                        <option value="教育">教育</option>
+                        <option value="住房">住房</option>
+                        <option value="通讯">通讯</option>
+                        <option value="日用">日用</option>
+                        <option value="运动">运动</option>
+                        <option value="旅行">旅行</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <input type="text" id="expenseRemark" placeholder="备注信息" maxlength="100">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="cancelExpenseBtn">取消</button>
+                <button class="btn-save" id="saveExpenseBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="api.js"></script>
+    <script src="utils.js"></script>
+    <script src="expense-script.js"></script>
+</body>
+</html>

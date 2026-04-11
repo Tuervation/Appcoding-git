@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+build/
+
+# Logs
+logs/
+*.log
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test
+coverage/
+junit.xml
+*.lcov
+
+# Prisma
+prisma/dev.db
+prisma/dev.db-journal
+
+# Python STT
+python_stt/__pycache__/
+*.pyc
+python_stt/venv/
+
+# Uploads
+uploads/

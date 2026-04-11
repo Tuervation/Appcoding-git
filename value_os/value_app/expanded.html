@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Value App - Expanded Task View</title>
+    <link rel="stylesheet" href="expanded-styles.css?v=4">
+    <link rel="stylesheet" href="mobile-optimization.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar">
+            <button class="back-btn" id="backBtn" aria-label="返回">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19 12H5" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 19L5 12L12 5" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+
+            <div class="month-picker">
+                <button class="month-nav" id="prevMonth">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M15 18L9 12L15 6" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <span class="month-display" id="monthDisplay"></span>
+                <button class="month-nav" id="nextMonth">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 18L15 12L9 6" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+
+            <button class="view-toggle-btn" id="viewToggleBtn" aria-label="切换视图">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="3" width="7" height="7" rx="1" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+                </svg>
+            </button>
+        </header>
+
+        <div class="calendar-panel">
+            <div class="calendar-grid" id="calendarGrid">
+                <div class="calendar-weekday">日</div>
+                <div class="calendar-weekday">一</div>
+                <div class="calendar-weekday">二</div>
+                <div class="calendar-weekday">三</div>
+                <div class="calendar-weekday">四</div>
+                <div class="calendar-weekday">五</div>
+                <div class="calendar-weekday">六</div>
+                <!-- 日历日期将由 JavaScript 动态生成 -->
+            </div>
+        </div>
+
+        <div class="selection-header">
+            <div class="date-info">
+                <span class="date-text" id="dateText">-- 月 -- 日</span>
+            </div>
+            <div class="task-count">
+                <span class="count-text" id="taskCount">0 项待办</span>
+            </div>
+        </div>
+
+        <main class="content" id="content">
+            <div class="task-stream" id="taskStream">
+                <!-- 任务列表将由 JavaScript 动态生成 -->
+            </div>
+
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 5V19" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M5 12H19" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <p class="empty-text">今日暂无任务</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="api.js"></script>
+    <script src="utils.js"></script>
+    <script src="expanded-script.js"></script>
+</body>
+</html>
