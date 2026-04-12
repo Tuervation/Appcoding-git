@@ -27,23 +27,78 @@
             </button>
         </header>
 
+        <!-- 类型筛选 -->
+        <div class="type-filter" id="typeFilter">
+            <button class="type-btn active" data-type="all">
+                <span>全部</span>
+            </button>
+            <button class="type-btn" data-type="note">
+                <span>📝 笔记</span>
+            </button>
+            <button class="type-btn" data-type="link">
+                <span>🔗 链接</span>
+            </button>
+            <button class="type-btn" data-type="screenshot">
+                <span>📸 截图</span>
+            </button>
+            <button class="type-btn" data-type="highlight">
+                <span>💬 高亮</span>
+            </button>
+            <button class="type-btn" data-type="summary">
+                <span>📋 总结</span>
+            </button>
+        </div>
+
+        <!-- 标签筛选 -->
         <div class="tag-slider" id="tagSlider">
             <!-- 标签将由 JavaScript 动态生成 -->
         </div>
 
         <main class="content" id="content">
             <div class="masonry-grid" id="masonryGrid">
-                <!-- 笔记列表将由 JavaScript 动态生成 -->
+                <!-- 列表将由 JavaScript 动态生成 -->
             </div>
         </main>
 
         <!-- FAB 添加按钮 -->
-        <button class="fab-button" id="addNoteBtn" aria-label="添加笔记">
+        <button class="fab-button" id="addBtn" aria-label="添加">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
                 <line x1="12" y1="5" x2="12" y2="19"/>
                 <line x1="5" y1="12" x2="19" y2="12"/>
             </svg>
         </button>
+    </div>
+
+    <!-- 新增内容类型选择弹窗 -->
+    <div class="type-select-modal" id="typeSelectModal">
+        <div class="type-select-content">
+            <div class="type-select-header">
+                <span>新增内容</span>
+                <button class="type-select-close" id="closeTypeSelect">✕</button>
+            </div>
+            <div class="type-select-grid">
+                <button class="type-select-item" data-type="note">
+                    <span class="type-icon">📝</span>
+                    <span class="type-label">笔记</span>
+                </button>
+                <button class="type-select-item" data-type="link">
+                    <span class="type-icon">🔗</span>
+                    <span class="type-label">链接</span>
+                </button>
+                <button class="type-select-item" data-type="screenshot">
+                    <span class="type-icon">📸</span>
+                    <span class="type-label">截图</span>
+                </button>
+                <button class="type-select-item" data-type="highlight">
+                    <span class="type-icon">💬</span>
+                    <span class="type-label">高亮</span>
+                </button>
+                <button class="type-select-item" data-type="summary">
+                    <span class="type-icon">📋</span>
+                    <span class="type-label">总结</span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <script src="auth.js"></script>

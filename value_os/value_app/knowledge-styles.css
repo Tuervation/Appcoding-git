@@ -14,6 +14,7 @@
     --accent-green: #30D158;
     --accent-orange: #FF9F0A;
     --accent-purple: #BF5AF2;
+    --accent-yellow: #FFD60A;
     --text-primary: rgba(255, 255, 255, 0.95);
     --text-secondary: rgba(255, 255, 255, 0.6);
     --text-tertiary: rgba(255, 255, 255, 0.38);
@@ -76,11 +77,54 @@ body {
     letter-spacing: -0.4px;
 }
 
+/* ===== Type Filter ===== */
+.type-filter {
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--separator);
+    -webkit-overflow-scrolling: touch;
+}
+
+.type-filter::-webkit-scrollbar {
+    display: none;
+}
+
+.type-btn {
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: var(--bg-secondary);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.type-btn span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.type-btn.active {
+    background: var(--accent-blue);
+}
+
+.type-btn.active span {
+    color: white;
+}
+
+.type-btn:hover:not(.active) {
+    background: var(--bg-tertiary);
+}
+
 /* ===== Tag Slider ===== */
 .tag-slider {
     display: flex;
     gap: 8px;
-    padding: 12px 20px;
+    padding: 10px 20px;
     overflow-x: auto;
     border-bottom: 1px solid var(--separator);
     -webkit-overflow-scrolling: touch;
@@ -91,8 +135,8 @@ body {
 }
 
 .tag-item {
-    padding: 8px 16px;
-    border-radius: 20px;
+    padding: 6px 14px;
+    border-radius: 16px;
     background: var(--bg-secondary);
     cursor: pointer;
     transition: all 0.2s ease;
@@ -101,13 +145,13 @@ body {
 }
 
 .tag-item span {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--text-secondary);
 }
 
 .tag-item.active {
-    background: var(--accent-blue);
+    background: var(--accent-purple);
 }
 
 .tag-item.active span {
@@ -133,39 +177,61 @@ body {
     gap: 12px;
 }
 
-.note-card {
+/* ===== 通用卡片样式 ===== */
+.knowledge-card {
     background: var(--bg-secondary);
     border-radius: 14px;
-    padding: 16px;
+    padding: 14px;
     cursor: pointer;
     transition: all 0.2s ease;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+    animation: fadeInUp 0.3s ease forwards;
 }
 
-.note-card:hover {
+.knowledge-card:hover {
     background: var(--bg-tertiary);
     transform: translateY(-2px);
 }
 
-.note-card.large {
+.knowledge-card.large {
     grid-column: span 2;
 }
 
-.note-content {
-    flex: 1;
+/* 卡片头部 */
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.note-title {
-    font-size: 15px;
+.card-icon {
+    font-size: 18px;
+}
+
+.card-type {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--bg-tertiary);
+    color: var(--text-tertiary);
+}
+
+/* 卡片标题 */
+.card-title {
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: -0.2px;
     line-height: 1.3;
-    margin-bottom: 6px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-.note-summary {
+/* 卡片内容 */
+.card-content {
     font-size: 13px;
     color: var(--text-secondary);
     line-height: 1.5;
@@ -175,48 +241,158 @@ body {
     overflow: hidden;
 }
 
-.note-card.large .note-summary {
-    -webkit-line-clamp: 4;
+/* 卡片来源 */
+.card-source {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
-.note-footer {
+/* 卡片底部 */
+.card-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 10px;
+    padding-top: 8px;
     border-top: 1px solid var(--separator);
 }
 
-.note-date {
+.card-date {
     font-size: 12px;
     color: var(--text-tertiary);
     font-weight: 500;
 }
 
-.note-meta {
+.card-tags {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    gap: 4px;
+    flex-wrap: wrap;
 }
 
-.word-count {
+.card-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--accent-blue-soft);
+    color: var(--accent-blue);
+}
+
+/* ===== 笔记卡片 ===== */
+.note-card {
+    min-height: 120px;
+}
+
+.note-card .card-content {
+    -webkit-line-clamp: 4;
+}
+
+/* ===== 链接卡片 ===== */
+.link-card {
+    min-height: 140px;
+}
+
+.link-card .card-source {
+    color: var(--accent-blue);
     font-size: 12px;
-    color: var(--text-tertiary);
 }
 
-.priority-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
+.link-card .ai-summary {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    padding: 8px;
+    background: var(--bg-tertiary);
+    border-radius: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-.priority-dot.high { background: var(--accent-red); }
-.priority-dot.medium { background: var(--accent-orange); }
-.priority-dot.low { background: var(--accent-green); }
+/* ===== 截图卡片 ===== */
+.screenshot-card {
+    min-height: 180px;
+}
 
-.link-icon svg {
-    stroke: var(--accent-blue);
-    opacity: 0.6;
+.screenshot-card .card-image {
+    width: 100%;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-tertiary);
+}
+
+.screenshot-card .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.screenshot-card .ai-summary {
+    font-size: 12px;
+    color: var(--accent-orange);
+    font-style: italic;
+}
+
+/* ===== 高亮卡片 ===== */
+.highlight-card {
+    min-height: 140px;
+}
+
+.highlight-card .highlight-quote {
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.5;
+    padding: 10px;
+    background: var(--bg-tertiary);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent-yellow);
+    font-style: italic;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ===== 总结卡片 ===== */
+.summary-card {
+    min-height: 160px;
+    background: linear-gradient(135deg, var(--bg-secondary) 0%, rgba(191, 90, 242, 0.1) 100%);
+}
+
+.summary-card .card-header {
+    justify-content: space-between;
+}
+
+.summary-card .summary-list {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+}
+
+.summary-card .summary-list li {
+    list-style: none;
+    position: relative;
+    padding-left: 16px;
+}
+
+.summary-card .summary-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--accent-purple);
+}
+
+/* ===== 星标 ===== */
+.card-star {
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.card-star.active {
+    color: var(--accent-yellow);
 }
 
 /* ===== Scrollbar ===== */
@@ -236,30 +412,8 @@ body {
     }
 }
 
-.note-card {
-    animation: fadeInUp 0.3s ease forwards;
+.knowledge-card {
     animation-delay: calc((var(--index, 0)) * 0.03s);
-}
-
-/* ===== Responsive ===== */
-@media (max-width: 480px) {
-    .app-container {
-        max-width: 100%;
-    }
-}
-
-@media (max-width: 375px) {
-    .masonry-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .note-card.large {
-        grid-column: span 1;
-    }
-
-    .page-title {
-        font-size: 15px;
-    }
 }
 
 /* ===== FAB Button ===== */
@@ -278,7 +432,7 @@ body {
     justify-content: center;
     box-shadow: 0 4px 20px rgba(255, 69, 58, 0.4);
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 1000;
+    z-index: 100;
 }
 
 .fab-button:hover {
@@ -294,6 +448,98 @@ body {
     .fab-button {
         right: 20px;
     }
+}
+
+/* ===== 类型选择弹窗 ===== */
+.type-select-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.25s ease;
+}
+
+.type-select-modal.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.type-select-content {
+    background: var(--bg-secondary);
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    max-width: 480px;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.type-select-modal.show .type-select-content {
+    transform: translateY(0);
+}
+
+.type-select-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--separator);
+}
+
+.type-select-header span {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.type-select-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.type-select-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 20px;
+}
+
+.type-select-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    background: var(--bg-tertiary);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.type-select-item:active {
+    transform: scale(0.95);
+    background: var(--bg-primary);
+}
+
+.type-select-item .type-icon {
+    font-size: 28px;
+}
+
+.type-select-item .type-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
 }
 
 /* ===== Loading State ===== */
@@ -366,4 +612,29 @@ body {
 
 .btn-retry:active {
     opacity: 0.8;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 480px) {
+    .app-container {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 375px) {
+    .masonry-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .knowledge-card.large {
+        grid-column: span 1;
+    }
+
+    .page-title {
+        font-size: 15px;
+    }
+
+    .type-select-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }

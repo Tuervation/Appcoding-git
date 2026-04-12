@@ -12,6 +12,7 @@ import swaggerUi from 'swagger-ui-express';
 import taskRoutes from './routes/taskRoutes';
 import expenseRoutes from './routes/expenseRoutes';
 import noteRoutes from './routes/noteRoutes';
+import knowledgeRoutes from './routes/knowledgeRoutes';
 import ingestRoutes from './routes/ingestRoutes';
 import authRoutes from './routes/authRoutes';
 import searchRoutes from './routes/searchRoutes';
@@ -73,6 +74,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/notes', noteRoutes);
+app.use('/api/knowledge', knowledgeRoutes);
 app.use('/api/ingest', ingestRoutes);
 app.use('/api/search', searchRoutes);
 

@@ -24,6 +24,7 @@ model User {
   tasks    Task[]
   expenses Expense[]
   notes    Note[]
+  knowledgeItems KnowledgeItem[]
 }
 
 // 短信验证码表
@@ -101,6 +102,52 @@ model Note {
 
   // 索引优化查询性能
   @@index([user_id, created_at])
+}
+
+// 知识条目表（统一模型，支持5种类型）
+model KnowledgeItem {
+  item_id     String   @id @default(uuid())
+  user_id     String
+  item_type   String   // note, link, screenshot, highlight, summary
+
+  // 通用字段
+  title       String?
+  content     String?  // 笔记内容 / 高亮文字 / 总结内容
+  summary     String?  // AI 提取的核心内容（链接100字/截图50字）
+  tags        String[]
+  notes       String?  // 用户备注
+  is_starred  Boolean  @default(false)
+
+  // 链接专属
+  url         String?
+  site_name   String?
+  cover_url   String?
+  favicon_url String?
+
+  // 截图专属
+  image_url     String?
+  thumbnail_url String?
+  ocr_text      String?  // OCR 识别的完整文字
+
+  // 高亮专属
+  source_title  String?  // 来源标题
+  source_url    String?  // 来源链接
+  source_author String?  // 来源作者
+
+  // 总结专属
+  summary_month String? // 格式 "2026-04"，标识哪个月的总结
+
+  // AI 元数据
+  ai_metadata Json?
+
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [user_id])
+
+  @@index([user_id, item_type])
+  @@index([user_id, created_at])
+  @@index([user_id, summary_month])
 }
 
 // AI 会话表（用于多轮对话）

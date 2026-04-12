@@ -28,7 +28,17 @@ const Api = {
                 headers,
             });
 
-            const data = await response.json();
+            // 处理 204 No Content 等空响应
+            const text = await response.text();
+            let data = null;
+            if (text) {
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    // JSON 解析失败，但响应不是空的
+                    data = { raw: text };
+                }
+            }
 
             if (!response.ok) {
                 // 401 时清除登录状态
@@ -36,10 +46,10 @@ const Api = {
                     Auth.clear();
                     window.location.href = 'login.html';
                 }
-                throw new Error(data.error?.message || data.error || '请求失败');
+                throw new Error(data?.error?.message || data?.error || '请求失败');
             }
 
-            return data;
+            return data || { success: true };
         } catch (error) {
             console.error(`API Error [${endpoint}]:`, error);
             throw error;
@@ -294,6 +304,109 @@ const Api = {
                 confirmed: confirmed,
                 modified_data: modifiedData,
             }),
+        });
+    },
+
+    // ========== 知识管理相关 ==========
+
+    /**
+     * 获取知识条目列表
+     * @param {Object} params - 查询参数 { item_type, tag, cursor, take }
+     */
+    async getKnowledge(params = {}) {
+        const query = new URLSearchParams(params).toString();
+        return this.request(`/knowledge${query ? '?' + query : ''}`);
+    },
+
+    /**
+     * 获取单个知识条目
+     */
+    async getKnowledgeItem(id) {
+        return this.request(`/knowledge/${id}`);
+    },
+
+    /**
+     * 创建知识条目
+     */
+    async createKnowledge(itemData) {
+        return this.request('/knowledge', {
+            method: 'POST',
+            body: JSON.stringify(itemData),
+        });
+    },
+
+    /**
+     * 更新知识条目
+     */
+    async updateKnowledge(id, itemData) {
+        return this.request(`/knowledge/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify(itemData),
+        });
+    },
+
+    /**
+     * 删除知识条目
+     */
+    async deleteKnowledge(id) {
+        return this.request(`/knowledge/${id}`, {
+            method: 'DELETE',
+        });
+    },
+
+    /**
+     * 收藏链接（AI提取元数据+摘要）
+     */
+    async processLink(url) {
+        return this.request('/knowledge/link', {
+            method: 'POST',
+            body: JSON.stringify({ url }),
+        });
+    },
+
+    /**
+     * 上传截图（OCR+AI摘要）
+     */
+    async uploadScreenshot(file) {
+        const token = Auth.getToken();
+        const formData = new FormData();
+        formData.append('image', file);
+
+        const response = await fetch(`${API_BASE}/knowledge/screenshot`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+            },
+            body: formData,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                Auth.clear();
+                window.location.href = 'login.html';
+            }
+            throw new Error(data.error?.message || data.error || '上传失败');
+        }
+
+        return data;
+    },
+
+    /**
+     * 获取月度总结
+     */
+    async getSummary(month) {
+        return this.request(`/knowledge/summary/${month}`);
+    },
+
+    /**
+     * AI辅助生成月度总结
+     */
+    async generateSummary(month) {
+        return this.request('/knowledge/summary/generate', {
+            method: 'POST',
+            body: JSON.stringify({ summary_month: month }),
         });
     },
 };

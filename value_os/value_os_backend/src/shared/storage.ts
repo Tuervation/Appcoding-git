@@ -57,6 +57,33 @@ export interface NoteInput {
   tags?: string[];
 }
 
+export interface KnowledgeItemInput {
+  user_id: string;
+  item_type: string;
+  title?: string;
+  content?: string;
+  summary?: string;
+  tags?: string[];
+  notes?: string;
+  is_starred?: boolean;
+  // 链接专属
+  url?: string;
+  site_name?: string;
+  cover_url?: string;
+  favicon_url?: string;
+  // 截图专属
+  image_url?: string;
+  thumbnail_url?: string;
+  ocr_text?: string;
+  // 高亮专属
+  source_title?: string;
+  source_url?: string;
+  source_author?: string;
+  // 总结专属
+  summary_month?: string;
+  ai_metadata?: any;
+}
+
 export interface PaginationOptions {
   skip?: number;
   take?: number;
@@ -353,6 +380,90 @@ class DatabaseStorage {
   async deleteSession(sessionId: string) {
     return await prisma.aISession.delete({
       where: { session_id: sessionId },
+    });
+  }
+
+  // ========== 知识条目 ==========
+
+  async addKnowledgeItem(item: KnowledgeItemInput) {
+    return await prisma.knowledgeItem.create({
+      data: {
+        user_id: item.user_id,
+        item_type: item.item_type,
+        title: item.title,
+        content: item.content,
+        summary: item.summary,
+        tags: item.tags || [],
+        notes: item.notes,
+        is_starred: item.is_starred || false,
+        url: item.url,
+        site_name: item.site_name,
+        cover_url: item.cover_url,
+        favicon_url: item.favicon_url,
+        image_url: item.image_url,
+        thumbnail_url: item.thumbnail_url,
+        ocr_text: item.ocr_text,
+        source_title: item.source_title,
+        source_url: item.source_url,
+        source_author: item.source_author,
+        summary_month: item.summary_month,
+        ai_metadata: item.ai_metadata,
+      },
+    });
+  }
+
+  async getKnowledgeItems(userId: string, options: PaginationOptions & { item_type?: string } = {}) {
+    const { skip = 0, take = 50, cursor, item_type } = options;
+
+    const where: any = { user_id: userId };
+    if (item_type) {
+      where.item_type = item_type;
+    }
+
+    const [items, total] = await Promise.all([
+      prisma.knowledgeItem.findMany({
+        where,
+        skip: cursor ? skip + 1 : skip,
+        take: cursor ? take + 1 : take,
+        cursor: cursor ? { item_id: cursor } : undefined,
+        orderBy: { created_at: 'desc' },
+      }),
+      prisma.knowledgeItem.count({ where }),
+    ]);
+
+    const hasMore = items.length > take;
+    const data = hasMore ? items.slice(0, -1) : items;
+    const nextCursor = hasMore && data.length > 0 ? data[data.length - 1].item_id : undefined;
+
+    return { data, total, hasMore, nextCursor };
+  }
+
+  async getKnowledgeItemById(itemId: string) {
+    return await prisma.knowledgeItem.findUnique({
+      where: { item_id: itemId },
+    });
+  }
+
+  async updateKnowledgeItem(itemId: string, data: Partial<KnowledgeItemInput>) {
+    return await prisma.knowledgeItem.update({
+      where: { item_id: itemId },
+      data,
+    });
+  }
+
+  async deleteKnowledgeItem(itemId: string) {
+    return await prisma.knowledgeItem.delete({
+      where: { item_id: itemId },
+    });
+  }
+
+  async getKnowledgeSummaryByMonth(userId: string, month: string) {
+    return await prisma.knowledgeItem.findFirst({
+      where: {
+        user_id: userId,
+        item_type: 'summary',
+        summary_month: month,
+      },
     });
   }
 }

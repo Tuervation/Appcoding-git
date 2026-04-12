@@ -5,6 +5,7 @@
 
 import OpenAI from 'openai';
 import { v4 as uuidv4 } from 'uuid';
+import Tesseract from 'tesseract.js';
 import { AIParseResult, EntityType, Priority, TaskStatus } from '../shared/types';
 import { storage } from '../shared/storage';
 import { getMockAIResponse } from '../../mock/mockData';
@@ -235,6 +236,190 @@ class LlmService {
     }
 
     return JSON.parse(content) as AIParseResult;
+  }
+
+  // [@SUBMODULE: EXTRACT_LINK_SUMMARY]
+  /**
+   * 提取链接的核心内容（用于知识管理）
+   */
+  async extractLinkSummary(content: string): Promise<{ summary: string; tags: string[] }> {
+    const startTime = Date.now();
+
+    log.debug('LLM', 'EXTRACT_LINK', 'Extracting link summary', {
+      contentLength: content.length,
+    });
+
+    if (this.useMock || !this.client) {
+      log.debug('LLM', 'EXTRACT_LINK', 'Using mock response');
+      return {
+        summary: content.substring(0, 100) + (content.length > 100 ? '...' : ''),
+        tags: ['链接收藏'],
+      };
+    }
+
+    const prompt = `请从以下网页内容中提取核心信息，用中文总结，不超过100字。
+要求：
+1. 抓住文章的核心观点或关键信息
+2. 语言简洁精炼
+3. 不使用"本文"、"文章"等元描述
+4. 同时给出3-5个相关标签
+
+网页内容：
+${content.substring(0, 3000)}
+
+请以JSON格式返回：
+{
+  "summary": "核心内容摘要（不超过100字）",
+  "tags": ["标签1", "标签2", "标签3"]
+}`;
+
+    try {
+      const response = await this.client.chat.completions.create({
+        model: config.openai.model,
+        messages: [
+          { role: 'system', content: '你是一个信息提取专家，擅长从网页内容中提取关键信息。' },
+          { role: 'user', content: prompt },
+        ],
+        response_format: { type: 'json_object' },
+        temperature: 0.3,
+      });
+
+      const responseContent = response.choices[0]?.message?.content;
+      if (!responseContent) {
+        throw new Error('No response from LLM');
+      }
+
+      const result = JSON.parse(responseContent);
+
+      log.info('LLM', 'EXTRACT_LINK_COMPLETE', 'Link summary extracted', {
+        summaryLength: result.summary?.length || 0,
+        tagsCount: result.tags?.length || 0,
+        duration: Date.now() - startTime,
+      });
+
+      return {
+        summary: result.summary || content.substring(0, 100),
+        tags: result.tags || ['链接收藏'],
+      };
+    } catch (error: any) {
+      log.error('LLM', 'EXTRACT_LINK_FAILED', 'Link extraction failed', error, {
+        duration: Date.now() - startTime,
+      });
+      throw error;
+    }
+  }
+
+  // [@SUBMODULE: EXTRACT_SCREENSHOT_SUMMARY]
+  /**
+   * OCR 识别截图文字并提取核心内容（用于知识管理）
+   */
+  async extractScreenshotSummary(imagePath: string): Promise<{ ocrText: string; summary: string; tags: string[] }> {
+    const startTime = Date.now();
+
+    log.debug('LLM', 'EXTRACT_SCREENSHOT', 'Starting OCR and analysis', {
+      imagePath,
+    });
+
+    // Step 1: OCR 识别
+    let ocrText = '';
+    try {
+      log.debug('LLM', 'EXTRACT_SCREENSHOT', 'Running OCR');
+
+      const result = await Tesseract.recognize(imagePath, 'eng+chi_sim', {
+        logger: (m) => {
+          if (m.status === 'recognizing text') {
+            log.debug('LLM', 'EXTRACT_SCREENSHOT', `OCR progress: ${Math.round((m.progress || 0) * 100)}%`);
+          }
+        },
+      });
+
+      ocrText = result.data.text.trim();
+      log.info('LLM', 'EXTRACT_SCREENSHOT', 'OCR completed', {
+        textLength: ocrText.length,
+        confidence: result.data.confidence,
+      });
+    } catch (ocrError: any) {
+      log.warn('LLM', 'EXTRACT_SCREENSHOT', 'OCR failed', {
+        error: ocrError?.message,
+      });
+      ocrText = '';
+    }
+
+    // 如果没有识别出文字
+    if (!ocrText) {
+      return {
+        ocrText: '',
+        summary: '无法从截图中识别出文字',
+        tags: ['截图'],
+      };
+    }
+
+    // Step 2: AI 提取核心内容（50字以内）
+    let summary = '';
+    let tags: string[] = [];
+
+    if (this.useMock || !this.client) {
+      log.debug('LLM', 'EXTRACT_SCREENSHOT', 'Using mock response');
+      summary = ocrText.substring(0, 50) + (ocrText.length > 50 ? '...' : '');
+      tags = ['截图'];
+    } else {
+      try {
+        const prompt = `请从以下截图OCR识别文字中提取核心信息，用中文总结，不超过50字。
+要求：
+1. 抓住最关键的信息
+2. 语言极度精炼
+3. 如果是数据，保留关键数字
+4. 同时给出2-3个相关标签
+
+截图OCR文字：
+${ocrText.substring(0, 2000)}
+
+请以JSON格式返回：
+{
+  "summary": "核心内容摘要（不超过50字）",
+  "tags": ["标签1", "标签2"]
+}`;
+
+        const response = await this.client.chat.completions.create({
+          model: config.openai.model,
+          messages: [
+            { role: 'system', content: '你是一个信息提取专家，擅长从截图像文字中提取关键信息。' },
+            { role: 'user', content: prompt },
+          ],
+          response_format: { type: 'json_object' },
+          temperature: 0.3,
+        });
+
+        const responseContent = response.choices[0]?.message?.content;
+        if (responseContent) {
+          const result = JSON.parse(responseContent);
+          summary = result.summary || ocrText.substring(0, 50);
+          tags = result.tags || ['截图'];
+        } else {
+          summary = ocrText.substring(0, 50);
+          tags = ['截图'];
+        }
+      } catch (aiError: any) {
+        log.warn('LLM', 'EXTRACT_SCREENSHOT', 'AI analysis failed', {
+          error: aiError?.message,
+        });
+        summary = ocrText.substring(0, 50) + (ocrText.length > 50 ? '...' : '');
+        tags = ['截图'];
+      }
+    }
+
+    log.info('LLM', 'EXTRACT_SCREENSHOT', 'Screenshot analysis completed', {
+      ocrTextLength: ocrText.length,
+      summaryLength: summary.length,
+      tagsCount: tags.length,
+      duration: Date.now() - startTime,
+    });
+
+    return {
+      ocrText,
+      summary,
+      tags,
+    };
   }
 }
 
