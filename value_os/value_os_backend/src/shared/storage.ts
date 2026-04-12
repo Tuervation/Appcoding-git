@@ -413,38 +413,162 @@ class DatabaseStorage {
   }
 
   async getKnowledgeItems(userId: string, options: PaginationOptions & { item_type?: string } = {}) {
-    const { skip = 0, take = 50, cursor, item_type } = options;
+    const { skip = 0, take = 50, item_type } = options;
 
-    const where: any = { user_id: userId };
-    if (item_type) {
-      where.item_type = item_type;
+    // 如果筛选特定类型且不是 note，直接查 KnowledgeItem
+    if (item_type && item_type !== 'note') {
+      const where: any = { user_id: userId, item_type };
+      const [items, total] = await Promise.all([
+        prisma.knowledgeItem.findMany({
+          where,
+          skip,
+          take,
+          orderBy: { created_at: 'desc' },
+        }),
+        prisma.knowledgeItem.count({ where }),
+      ]);
+
+      const hasMore = skip + take < total;
+      const nextCursor = hasMore ? String(skip + take) : undefined;
+
+      return { data: items, total, hasMore, nextCursor };
     }
 
-    const [items, total] = await Promise.all([
-      prisma.knowledgeItem.findMany({
-        where,
-        skip: cursor ? skip + 1 : skip,
-        take: cursor ? take + 1 : take,
-        cursor: cursor ? { item_id: cursor } : undefined,
-        orderBy: { created_at: 'desc' },
-      }),
-      prisma.knowledgeItem.count({ where }),
-    ]);
+    // 如果筛选 note 类型，同时查询 Note 表和 KnowledgeItem 表
+    // 或者没有筛选时，查询所有知识相关内容
+    const knowledgeWhere: any = item_type === 'note' ? {} : { item_type: { in: ['note', 'link', 'screenshot', 'highlight', 'summary'] } };
 
-    const hasMore = items.length > take;
-    const data = hasMore ? items.slice(0, -1) : items;
-    const nextCursor = hasMore && data.length > 0 ? data[data.length - 1].item_id : undefined;
+    // 查询 KnowledgeItem（带分页）
+    const knowledgeItems = await prisma.knowledgeItem.findMany({
+      where: { user_id: userId, ...knowledgeWhere },
+      orderBy: { created_at: 'desc' },
+    });
 
-    return { data, total, hasMore, nextCursor };
+    // 查询 Note 表
+    const notes = await prisma.note.findMany({
+      where: { user_id: userId },
+      orderBy: { created_at: 'desc' },
+    });
+
+    // 将 Note 转换为 KnowledgeItem 格式
+    const noteItems = notes.map(note => ({
+      item_id: `note_${note.note_id}`,
+      user_id: note.user_id,
+      item_type: 'note' as const,
+      title: note.title,
+      content: note.content,
+      summary: note.summary,
+      tags: note.tags || [],
+      notes: null,
+      is_starred: false,
+      url: null,
+      site_name: null,
+      cover_url: null,
+      favicon_url: null,
+      image_url: null,
+      thumbnail_url: null,
+      ocr_text: null,
+      source_title: null,
+      source_url: null,
+      source_author: null,
+      summary_month: null,
+      ai_metadata: null,
+      created_at: note.created_at,
+      updated_at: note.created_at,
+      _source: 'note' as const,
+      _original_id: note.note_id,
+    }));
+
+    // 合并两个来源
+    let allItems = [...knowledgeItems, ...noteItems];
+
+    // 按 created_at 降序排序
+    allItems.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+    // 计算总数
+    const total = allItems.length;
+
+    // 简化分页：不使用 cursor，直接使用 skip 和 take
+    const paginatedItems = allItems.slice(skip, skip + take);
+    const hasMore = skip + take < total;
+    const nextCursor = hasMore ? String(skip + take) : undefined;
+
+    return {
+      data: paginatedItems,
+      total,
+      hasMore,
+      nextCursor,
+    };
   }
 
   async getKnowledgeItemById(itemId: string) {
+    // 检查是否是来自 Note 表的 ID
+    if (itemId.startsWith('note_')) {
+      const noteId = itemId.replace('note_', '');
+      const note = await prisma.note.findUnique({
+        where: { note_id: noteId },
+      });
+      if (note) {
+        return {
+          item_id: `note_${note.note_id}`,
+          user_id: note.user_id,
+          item_type: 'note',
+          title: note.title,
+          content: note.content,
+          summary: note.summary,
+          tags: note.tags || [],
+          notes: null,
+          is_starred: false,
+          url: null,
+          site_name: null,
+          cover_url: null,
+          favicon_url: null,
+          image_url: null,
+          thumbnail_url: null,
+          ocr_text: null,
+          source_title: null,
+          source_url: null,
+          source_author: null,
+          summary_month: null,
+          ai_metadata: null,
+          created_at: note.created_at,
+          updated_at: note.created_at,
+          _source: 'note',
+          _original_id: note.note_id,
+        };
+      }
+      return null;
+    }
     return await prisma.knowledgeItem.findUnique({
       where: { item_id: itemId },
     });
   }
 
   async updateKnowledgeItem(itemId: string, data: Partial<KnowledgeItemInput>) {
+    // 检查是否是来自 Note 表的 ID
+    if (itemId.startsWith('note_')) {
+      const noteId = itemId.replace('note_', '');
+      const note = await prisma.note.update({
+        where: { note_id: noteId },
+        data: {
+          title: data.title,
+          content: data.content,
+          summary: data.summary,
+          tags: data.tags,
+        },
+      });
+      return {
+        item_id: `note_${note.note_id}`,
+        user_id: note.user_id,
+        item_type: 'note',
+        title: note.title,
+        content: note.content,
+        summary: note.summary,
+        tags: note.tags || [],
+        created_at: note.created_at,
+        updated_at: note.created_at,
+      };
+    }
     return await prisma.knowledgeItem.update({
       where: { item_id: itemId },
       data,
@@ -452,6 +576,13 @@ class DatabaseStorage {
   }
 
   async deleteKnowledgeItem(itemId: string) {
+    // 检查是否是来自 Note 表的 ID
+    if (itemId.startsWith('note_')) {
+      const noteId = itemId.replace('note_', '');
+      return await prisma.note.delete({
+        where: { note_id: noteId },
+      });
+    }
     return await prisma.knowledgeItem.delete({
       where: { item_id: itemId },
     });
